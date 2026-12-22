@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>Game Room</title>
+<meta name="theme-color" content="#140d2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Game Room">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#140d2b;--bar:#1d1440;--ink:#f4f0ff;--mut:#a99fd0;--tab:64px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#stage{position:fixed;left:0;right:0;top:0;bottom:calc(var(--tab) + env(safe-area-inset-bottom))}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:block}
+iframe{width:100%;height:100%;border:0;display:block;background:#000}
+#home{overflow-y:auto;padding:calc(28px + env(safe-area-inset-top)) 18px 28px;background:radial-gradient(120% 70% at 50% 0%,#2b1d5c 0%,var(--bg) 70%)}
+.wrap{max-width:520px;margin:0 auto}
+h1{font-size:34px;margin:0 0 4px;letter-spacing:-.5px}
+.sub{color:var(--mut);margin:0 0 22px;font-size:15px}
+.card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;color:#fff;border-radius:22px;padding:18px;margin:0 0 14px;cursor:pointer;font:inherit;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card:active{transform:scale(.98)}
+.card .ic{flex:none;width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:34px}
+.card b{display:block;font-size:22px;margin-bottom:3px}
+.card span{display:block;font-size:14px;opacity:.85;line-height:1.35}
+.card .live{position:absolute;top:12px;right:14px;font-size:11px;font-weight:800;letter-spacing:.5px;background:rgba(0,0,0,.3);padding:4px 8px;border-radius:99px;display:none}
+.card.running .live{display:block}
+.ludo{background:linear-gradient(135deg,#1c7c8c,#0f3341)}
+.whot{background:linear-gradient(135deg,#d12a45,#6e0f20)}
+.imposter{background:linear-gradient(135deg,#7b4dff,#2a1670)}
+.tip{color:var(--mut);font-size:13px;line-height:1.5;margin-top:18px}
+nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bar);display:flex;border-top:1px solid rgba(255,255,255,.08);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;position:relative}
+nav button i{font-style:normal;font-size:22px;line-height:1}
+nav button.on{color:#fff}
+nav button.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:#fff}
+nav button .dot{position:absolute;top:10px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#3ddc97;display:none}
+nav button.running .dot{display:block}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="view on" id="home"><div class="wrap">
+    <h1>Game Room</h1>
+    <p class="sub">Pick a game. Friends join with the code on your screen.</p>
+    <button class="card ludo" data-g="ludo"><div class="ic">🎲</div><div><b>Ludo</b><span>Race your four pieces home. 2–4 players, on one phone or each on your own.</span></div><em class="live">OPEN</em></button>
+    <button class="card whot" data-g="whot"><div class="ic">🃏</div><div><b>Whot</b><span>The Naija card game, with your house rules. Play friends or the computer.</span></div><em class="live">OPEN</em></button>
+    <button class="card imposter" data-g="imposter"><div class="ic">🕵️</div><div><b>Imposter</b><span>Everyone knows the word except the imposter. 3–8 players, AI players optional.</span></div><em class="live">OPEN</em></button>
+    <p class="tip">Switching tabs keeps each game going, so you can hop between them. To get this on your phone like an app: Share → Add to Home Screen.</p>
+  </div></div>
+  <div class="view" id="v-ludo"></div>
+  <div class="view" id="v-whot"></div>
+  <div class="view" id="v-imposter"></div>
+</div>
+<nav>
+  <button data-t="home" class="on"><i>🏠</i>Home</button>
+  <button data-t="ludo"><i>🎲</i>Ludo<span class="dot"></span></button>
+  <button data-t="whot"><i>🃏</i>Whot<span class="dot"></span></button>
+  <button data-t="imposter"><i>🕵️</i>Imposter<span class="dot"></span></button>
+</nav>
+<script>
+const GAMES={ludo:'/ludo/',whot:'/whot/',imposter:'/imposter/'};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const base=location.origin+location.pathname;
+/* games ask the hub for their invite link, so friends land in the hub too */
+window.__hubLink=(g,code)=>base+'?g='+encodeURIComponent(g)+'&join='+encodeURIComponent(code);
+function load(g,join){
+  const v=$('#v-'+g);let f=v.querySelector('iframe');
+  if(!f||join){if(f)f.remove();f=document.createElement('iframe');f.title=g;
+    f.allow='fullscreen; screen-wake-lock; autoplay; clipboard-write; web-share';
+    f.src=GAMES[g]+(join?'?join='+encodeURIComponent(join):'');v.appendChild(f);mark(g)}
+}
+function mark(g){$$(`[data-t="${g}"],[data-g="${g}"]`).forEach(b=>b.classList.add('running'))}
+function show(t,join){
+  if(t!=='home'&&!GAMES[t])t='home';
+  if(t!=='home')load(t,join);
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id===(t==='home'?'home':'v-'+t)));
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  const u=t==='home'?base:base+'?g='+t;history.replaceState(null,'',u);
+  try{localStorage.setItem('hub.last',t)}catch{}
+}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+$$('.card').forEach(b=>b.onclick=()=>show(b.dataset.g));
+const q=new URLSearchParams(location.search),g=q.get('g'),j=(q.get('join')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4);
+show(g&&GAMES[g]?g:'home',j||null);
+</script>
+</body>
+</html>
