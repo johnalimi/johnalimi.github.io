@@ -57,6 +57,33 @@ nav button.running .dot{display:block}
 .sheet .row button{flex:1;border:0;border-radius:99px;padding:14px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 .pri{background:#fff;color:#1d1440}.sec{background:rgba(255,255,255,.12);color:#fff}
 .fbmsg{min-height:20px;font-size:14px;margin-top:8px;color:#9ff0c8}
+.online{margin:22px 0 4px;padding:18px;border-radius:22px;background:linear-gradient(135deg,#2c2366,#1a1442);border:1px solid rgba(255,255,255,.1)}
+.online h2{margin:0 0 4px;font-size:22px}
+.online .sub2{color:var(--mut);font-size:14px;margin:0 0 14px;line-height:1.4}
+.obtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.obtns button,.lbbtn{border:0;border-radius:16px;padding:14px 6px;font:inherit;font-weight:800;font-size:15px;color:#fff;cursor:pointer;background:rgba(255,255,255,.12)}
+.obtns button i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
+.obtns button small{display:block;font-size:11px;font-weight:700;opacity:.7;margin-top:2px}
+.obtns button:disabled{opacity:.45}
+.obtns button:not(:disabled):active,.lbbtn:active{transform:scale(.97)}
+.lbbtn{width:100%;margin-top:10px;background:#f5c542;color:#2a1a00}
+.meline{color:var(--mut);font-size:13px;margin-top:10px;text-align:center}
+.meline button{background:none;border:0;color:#cfc6f5;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0 4px}
+.bigcode{font-size:28px;font-weight:900;letter-spacing:3px;text-align:center;background:#150f33;border-radius:14px;padding:16px;margin:10px 0;user-select:all}
+.err{color:#ff9aa8;font-size:14px;min-height:20px;margin-top:8px}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:#fff;animation:sp 1s linear infinite;margin:8px auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.seg{display:flex;gap:6px;margin:6px 0}
+.seg button{flex:1;border:0;border-radius:99px;padding:9px 4px;font:inherit;font-size:13px;font-weight:800;color:#cfc6f5;background:rgba(255,255,255,.08);cursor:pointer}
+.seg button.on{background:#fff;color:#1d1440}
+.lb{list-style:none;padding:0;margin:12px 0 0}
+.lb li{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;margin-bottom:6px;background:rgba(255,255,255,.06)}
+.lb li.me{background:rgba(245,197,66,.18);outline:1px solid rgba(245,197,66,.5)}
+.lb .rk{width:28px;text-align:center;font-weight:900;font-size:16px}
+.lb .nm{flex:1;font-weight:800}
+.lb .pt{font-weight:900}
+.lb small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+.empty{color:var(--mut);text-align:center;padding:24px 6px;font-size:15px}
 </style>
 </head>
 <body>
@@ -68,6 +95,17 @@ nav button.running .dot{display:block}
     <button class="card whot" data-g="whot"><div class="ic">🃏</div><div><b>Whot</b><span>The Naija card game, with your house rules. Play friends or the computer.</span></div><em class="live">OPEN</em></button>
     <button class="card imposter" data-g="imposter"><div class="ic">🕵️</div><div><b>Imposter</b><span>Everyone knows the word except the imposter. 3–8 players, AI players optional.</span></div><em class="live">OPEN</em></button>
     <p class="tip">Switching tabs keeps each game going, so you can hop between them. To get this on your phone like an app: Share → Add to Home Screen.</p>
+    <div class="online" id="online" hidden>
+      <h2>Play online</h2>
+      <p class="sub2">Get matched with other players. Wins earn points on the leaderboard.</p>
+      <div class="obtns">
+        <button data-og="ludo" disabled><i>🎲</i>Ludo<small>soon</small></button>
+        <button data-og="whot"><i>🃏</i>Whot<small>2–4 players</small></button>
+        <button data-og="imposter" disabled><i>🕵️</i>Imposter<small>soon</small></button>
+      </div>
+      <button class="lbbtn" id="bLb">🏆 Leaderboard</button>
+      <div class="meline" id="meLine"></div>
+    </div>
     <div class="links"><button id="bFb">Send feedback</button><button id="bPriv">Privacy</button></div>
   </div></div>
   <div class="view" id="v-ludo"></div>
@@ -85,6 +123,46 @@ nav button.running .dot{display:block}
   <input id="fbContact" maxlength="120" autocomplete="off">
   <div class="fbmsg" id="fbMsg"></div>
   <div class="row"><button class="sec" data-close>Cancel</button><button class="pri" id="fbSend">Send</button></div>
+</div></div>
+<div class="sheet" id="nameSheet"><div class="pane">
+  <div id="nmPick">
+    <h2>Pick a username</h2>
+    <p>This is the only thing other players and the leaderboard will see. No sign-up needed.</p>
+    <label for="unName">Username</label>
+    <input id="unName" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3–12 letters or numbers">
+    <div class="err" id="unErr"></div>
+    <div class="row"><button class="sec" data-close>Cancel</button><button class="pri" id="unSave">Save name</button></div>
+    <p style="text-align:center;margin-top:16px"><button class="linkish" id="toRestore" style="background:none;border:0;color:#cfc6f5;font:inherit;text-decoration:underline;cursor:pointer">Already have a name? Use your backup code</button></p>
+  </div>
+  <div id="nmRestore" hidden>
+    <h2>Restore your name</h2>
+    <p>Type the backup code you saved when you picked your name.</p>
+    <label for="unCode">Backup code</label>
+    <input id="unCode" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
+    <div class="err" id="rcErr"></div>
+    <div class="row"><button class="sec" id="toPick">Back</button><button class="pri" id="rcGo">Restore</button></div>
+  </div>
+</div></div>
+<div class="sheet" id="codeSheet"><div class="pane">
+  <h2>You're <span id="csName"></span>!</h2>
+  <p>Take a screenshot of this backup code. It's the only way to get your name and points back if you change phones or clear your browser.</p>
+  <div class="bigcode" id="csCode"></div>
+  <div class="row"><button class="pri" id="csDone">I've saved it</button></div>
+</div></div>
+<div class="sheet sticky" id="matchSheet"><div class="pane" style="text-align:center">
+  <div class="spin"></div>
+  <h2 id="mmTitle">Finding a game</h2>
+  <p id="mmText">Looking for players…</p>
+  <p id="mmAlt" hidden>Not many people online right now. Keep waiting, or play the computer instead.</p>
+  <div class="row"><button class="sec" id="mmCancel">Cancel</button><button class="pri" id="mmBot" hidden>Play the computer</button></div>
+</div></div>
+<div class="sheet" id="lbSheet"><div class="pane">
+  <h2>🏆 Leaderboard</h2>
+  <div class="seg" id="lbGame"><button data-v="all" class="on">All games</button><button data-v="ludo">Ludo</button><button data-v="whot">Whot</button><button data-v="imposter">Imposter</button></div>
+  <div class="seg" id="lbPer"><button data-v="week" class="on">This week</button><button data-v="all">All time</button></div>
+  <p style="font-size:13px;color:var(--mut);margin:8px 2px 0">Online games only: 3 points for a win, 1 for playing to the end.</p>
+  <ol class="lb" id="lbList"></ol>
+  <div class="row"><button class="pri" data-close>Close</button></div>
 </div></div>
 <div class="sheet" id="privSheet"><div class="pane">
   <h2>Privacy</h2>
@@ -116,11 +194,11 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const base=location.origin+location.pathname;
 /* games ask the hub for their invite link, so friends land in the hub too */
 window.__hubLink=(g,code)=>base+'?g='+encodeURIComponent(g)+'&join='+encodeURIComponent(code);
-function load(g,join){
+function load(g,join,qs){
   const v=$('#v-'+g);let f=v.querySelector('iframe');
-  if(!f||join){if(f)f.remove();f=document.createElement('iframe');f.title=g;
+  if(!f||join||qs){if(f)f.remove();f=document.createElement('iframe');f.title=g;
     f.allow='fullscreen; screen-wake-lock; autoplay; clipboard-write; web-share';
-    f.src=GAMES[g]+(join?'?join='+encodeURIComponent(join):'');v.appendChild(f);mark(g)}
+    f.src=GAMES[g]+(qs||(join?'?join='+encodeURIComponent(join):''));v.appendChild(f);mark(g)}
 }
 function mark(g){$$(`[data-t="${g}"],[data-g="${g}"]`).forEach(b=>b.classList.add('running'))}
 function show(t,join){
@@ -134,7 +212,7 @@ function show(t,join){
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 $$('.card').forEach(b=>b.onclick=()=>show(b.dataset.g));
 const sheet=(id,on)=>$(id).classList.toggle('on',on);
-$$('.sheet').forEach(sh=>sh.onclick=e=>{if(e.target===sh||e.target.hasAttribute('data-close'))sh.classList.remove('on')});
+$$('.sheet:not(.sticky)').forEach(sh=>sh.onclick=e=>{if(e.target===sh||e.target.hasAttribute('data-close'))sh.classList.remove('on')});
 $('#bPriv').onclick=()=>sheet('#privSheet',true);
 $('#bFb').onclick=()=>{$('#fbMsg').textContent='';sheet('#fbSheet',true)};
 $('#fbSend').onclick=async()=>{const text=$('#fbText').value.trim();if(text.length<2){$('#fbMsg').textContent='Write a few words first.';return}
@@ -143,6 +221,55 @@ $('#fbSend').onclick=async()=>{const text=$('#fbText').value.trim();if(text.leng
     if(!r.ok)throw 0;$('#fbText').value='';$('#fbContact').value='';$('#fbMsg').textContent='Thanks! We got it.';setTimeout(()=>sheet('#fbSheet',false),1400)}
   catch{$('#fbMsg').textContent='Could not send. Check your connection and try again.'}
   b.disabled=false};
+/* ---------- online play: username, matchmaking, leaderboard ---------- */
+const BETA=(()=>{try{if(/[?&]beta=1/.test(location.search))localStorage.setItem('gr.beta','1');return localStorage.getItem('gr.beta')==='1'}catch{return false}})();
+$('#online').hidden=!BETA;
+const user=()=>{try{return JSON.parse(localStorage.getItem('gr.user')||'null')}catch{return null}};
+const api=(p,b)=>fetch(GR_API+p,{method:'POST',body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. Try again.');return j});
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let afterName=null;
+function meLine(){const u=user();$('#meLine').innerHTML=u?`Playing as <b>${esc(u.name)}</b> · <button id="showCode">backup code</button>`:'';
+  const b=$('#showCode');if(b)b.onclick=()=>showCode(false)}
+function needUser(then){if(user())return then();afterName=then;$('#nmPick').hidden=false;$('#nmRestore').hidden=true;$('#unErr').textContent='';sheet('#nameSheet',true);setTimeout(()=>$('#unName').focus(),200)}
+function saved(u,fresh){localStorage.setItem('gr.user',JSON.stringify(u));sheet('#nameSheet',false);meLine();if(fresh)showCode(true);else{const t=afterName;afterName=null;t&&t()}}
+function showCode(fresh){const u=user();$('#csName').textContent=u.name;$('#csCode').textContent=u.code;$('#csDone').textContent=fresh?"I've saved it":'Close';sheet('#codeSheet',true)}
+$('#csDone').onclick=()=>{sheet('#codeSheet',false);const t=afterName;afterName=null;t&&t()};
+$('#unSave').onclick=async()=>{const n=$('#unName').value.trim(),b=$('#unSave');b.disabled=true;$('#unErr').textContent='';
+  try{const r=await api('/user/claim',{name:n});saved({name:r.name,code:r.code},true)}catch(e){$('#unErr').textContent=e.message}b.disabled=false};
+$('#unName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#unSave').click()});
+$('#toRestore').onclick=()=>{$('#nmPick').hidden=true;$('#nmRestore').hidden=false;$('#rcErr').textContent=''};
+$('#toPick').onclick=()=>{$('#nmPick').hidden=false;$('#nmRestore').hidden=true};
+$('#rcGo').onclick=async()=>{const c=$('#unCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  try{const r=await api('/user/restore',{code:c});saved({name:r.name,code:c.match(/.{4}/g).join('-')},false)}catch(e){$('#rcErr').textContent=e.message}};
+let mm=null;
+function findMatch(game){needUser(()=>{mm={game,t0:Date.now()};$('#mmTitle').textContent='Finding a '+game[0].toUpperCase()+game.slice(1)+' game';
+  $('#mmText').textContent='Looking for players…';$('#mmAlt').hidden=true;$('#mmBot').hidden=true;sheet('#matchSheet',true);poll('join')})}
+async function poll(action){const m=mm;if(!m)return;
+  try{const r=await api('/match',{game:m.game,code:user().code,action});if(m!==mm)return;
+    if(r.status==='matched'){mm=null;sheet('#matchSheet',false);startOnline(m.game,r);return}
+    $('#mmText').textContent=r.waiting>=r.need?`${r.waiting} players found. Starting in a moment…`:'Waiting for another player…';
+    const late=Date.now()-m.t0>40000;$('#mmAlt').hidden=!late;$('#mmBot').hidden=!late}
+  catch(e){if(m!==mm)return;$('#mmText').textContent=e.message}
+  if(m===mm)m.timer=setTimeout(()=>poll('poll'),2000)}
+function cancelMatch(){const m=mm;if(!m)return;mm=null;clearTimeout(m.timer);sheet('#matchSheet',false);
+  try{fetch(GR_API+'/match',{method:'POST',keepalive:true,body:JSON.stringify({game:m.game,code:user().code,action:'leave'})})}catch{}return m}
+function startOnline(g,r){track('online',{info:g});load(g,null,`?online=${encodeURIComponent(r.match)}&room=${encodeURIComponent(r.room)}${r.host?'&host=1':''}&players=${encodeURIComponent(r.players.join(','))}`);show(g)}
+$('#mmCancel').onclick=()=>cancelMatch();
+$('#mmBot').onclick=()=>{const m=cancelMatch();if(m)show(m.game)};
+addEventListener('pagehide',()=>cancelMatch());
+$$('[data-og]').forEach(b=>b.onclick=()=>findMatch(b.dataset.og));
+let lbG='all',lbP='week';
+async function loadLb(){const u=user(),list=$('#lbList');list.innerHTML='<div class="spin"></div>';
+  try{const r=await fetch(`${GR_API}/leaderboard?game=${lbG}&period=${lbP}${u?'&name='+encodeURIComponent(u.name):''}`).then(r=>r.json());
+    if(!r.top||!r.top.length){list.innerHTML='<div class="empty">No ranked games yet. Play online to get on the board!</div>';return}
+    const mine=u&&u.name.toLowerCase();
+    list.innerHTML=r.top.map((p,i)=>`<li class="${p.name.toLowerCase()===mine?'me':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span><span class="nm">${esc(p.name)}<small>${p.wins} win${p.wins===1?'':'s'} · ${p.games} game${p.games===1?'':'s'}</small></span><span class="pt">${p.points}</span></li>`).join('')
+      +(r.me&&!r.top.some(p=>p.name.toLowerCase()===mine)?`<li class="me"><span class="rk">${r.me.rank}</span><span class="nm">${esc(u.name)} (you)<small>${r.me.wins} wins · ${r.me.games} games</small></span><span class="pt">${r.me.points}</span></li>`:'')}
+  catch{list.innerHTML='<div class="empty">Could not load the leaderboard. Check your connection.</div>'}}
+const segs=(id,set)=>$$(id+' button').forEach(b=>b.onclick=()=>{$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));set(b.dataset.v);loadLb()});
+segs('#lbGame',v=>lbG=v);segs('#lbPer',v=>lbP=v);
+$('#bLb').onclick=()=>{sheet('#lbSheet',true);loadLb()};
+meLine();
 const q=new URLSearchParams(location.search),g=q.get('g'),j=(q.get('join')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4);
 show(g&&GAMES[g]?g:'home',j||null);
 </script>
