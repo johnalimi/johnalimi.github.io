@@ -51,6 +51,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:righ
 input.search{background:var(--surface-0);border:1px solid var(--line);color:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;width:220px;margin-bottom:6px}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--surface-2);color:var(--text-secondary);margin:0 4px 4px 0}
 .on-now{color:var(--good);font-weight:700}
+.rmsg{font-size:14px;margin-top:3px}
 </style>
 </head>
 <body class="viz-root">
@@ -86,6 +87,8 @@ input.search{background:var(--surface-0);border:1px solid var(--line);color:#fff
   <h2>Imposter AI</h2>
   <div class="tiles" id="aiT"></div>
   <div class="card" style="margin-top:12px"><div class="scroll" id="aiTable"></div></div>
+  <h2>Chat reports</h2>
+  <div class="card" id="rep"></div>
   <h2>Feedback</h2>
   <div class="card" id="fb"></div>
 </div>
@@ -136,6 +139,8 @@ function render(){const L=D.live,S=D.summary;
   const ai=D.ai,calls=ai.reduce((a,r)=>a+r.calls,0),cost=ai.reduce((a,r)=>a+r.cost,0),errs=ai.reduce((a,r)=>a+r.errors,0);
   $('#aiT').innerHTML=tile('AI calls',fmt(calls),per)+tile('Estimated cost','$'+cost.toFixed(2),'From token counts')+tile('Failed calls',fmt(errs),calls?pct(errs,calls)+' of calls':'');
   $('#aiTable').innerHTML=ai.length?`<table><tr><th>Day</th><th>Model</th><th class="n">Calls</th><th class="n">Failed</th><th class="n">Input tokens</th><th class="n">Output tokens</th><th class="n">Est. cost</th></tr>${[...ai].reverse().map(r=>`<tr><td>${esc(r.day)}</td><td>${esc(r.model.replace('claude-','').replace(/-(\d)-(\d)$/,' $1.$2'))}</td><td class="n">${fmt(r.calls)}</td><td class="n">${fmt(r.errors)}</td><td class="n">${fmt(r.input)}</td><td class="n">${fmt(r.output)}</td><td class="n">$${r.cost.toFixed(3)}</td></tr>`).join('')}</table>`:'<div class="empty">No AI calls logged yet (logging started 24 Dec 2026)</div>';
+  $('#rep').innerHTML=(D.reports||[]).length?D.reports.map(r=>{let m=[];try{m=JSON.parse(r.msgs||'[]')}catch{}
+    return `<div class="fb"><small>${new Date(r.ts).toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})} · ${GN[r.game]||esc(r.game)} · room ${esc(r.room)} · <b>${esc(r.by)}</b>${r.by_u?' (@'+esc(r.by_u)+')':''} reported <b>${esc(r.who)}</b>${r.who_u?' (@'+esc(r.who_u)+')':''}</small>${m.length?m.map(x=>`<div class="rmsg"><b>${esc(x.n)}:</b> ${esc(x.x)}</div>`).join(''):'<div class="rmsg">No messages attached</div>'}</div>`}).join(''):'<div class="empty">No reports</div>';
   $('#fb').innerHTML=D.feedback.length?D.feedback.map(f=>`<div class="fb"><small>${new Date(f.ts).toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})} · ${f.game==='hub'?'General':GN[f.game]||f.game}${f.country?' · '+esc(f.country):''}${f.contact?' · reply to: '+esc(f.contact):''}</small>${esc(f.text)}</div>`).join(''):'<div class="empty">No feedback yet</div>';
 }
 function ago(ts){if(!ts)return'–';const m=(Date.now()-ts)/60000;if(m<2)return'<span class="on-now">On now</span>';if(m<60)return Math.round(m)+' min ago';if(m<1440)return Math.round(m/60)+' h ago';return Math.round(m/1440)+' d ago'}
