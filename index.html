@@ -79,6 +79,24 @@ nav button.running .dot{display:block}
 .hist .rs.w{background:#f5c542;color:#2a1a00}.hist .rs.l{background:rgba(255,255,255,.12);color:#cfc6f5}
 .linkbtn{background:none;border:0;color:#cfc6f5;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
 .danger{color:#ff9aa8}
+.nbadge{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:99px;background:#ff4d6d;color:#fff;font-size:12px;font-weight:900;padding:0 6px;margin-left:6px;vertical-align:2px}
+nav button .nb{position:absolute;top:6px;right:calc(50% - 22px);min-width:16px;height:16px;line-height:16px;border-radius:99px;background:#ff4d6d;color:#fff;font-size:10px;font-weight:900;padding:0 4px}
+.addrow{display:flex;gap:8px}.addrow input{flex:1}.addrow button{border:0;border-radius:12px;padding:0 18px;font:inherit;font-weight:800;font-size:16px;background:#fff;color:#1d1440;cursor:pointer}
+.fsec{font-size:13px;font-weight:800;color:var(--mut);margin:18px 2px 6px;text-transform:uppercase;letter-spacing:.04em}
+.fl{list-style:none;padding:0!important;margin:0!important}
+.fl li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;margin-bottom:6px;background:rgba(255,255,255,.06)}
+.fl .nm{flex:1;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis}.fl .nm small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+.fl .od{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25);flex:none}.fl .od.on{background:#3ddc97}
+.fl button{border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+.fl button.go{background:#f5c542;color:#2a1a00}.fl button.x{background:none;color:var(--mut);padding:8px 6px;font-size:18px}
+.gpick{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.gpick button{border:0;border-radius:16px;padding:14px;font:inherit;font-weight:800;font-size:16px;text-align:left;color:#fff;background:rgba(255,255,255,.1);cursor:pointer}
+.gpick button small{display:block;font-weight:600;font-size:13px;color:var(--mut);margin-top:2px}
+#invBar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:30;max-width:500px;margin:0 auto;background:#f5c542;color:#2a1a00;border-radius:18px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-weight:800}
+#invBar[hidden]{display:none}#invBar span{flex:1;line-height:1.3}
+#invBar button{border:0;border-radius:99px;padding:10px 16px;font:inherit;font-weight:900;cursor:pointer;background:#2a1a00;color:#fff}#invBar button.no{background:rgba(0,0,0,.12);color:#2a1a00;padding:10px 12px}
+#hubToast{position:fixed;left:50%;bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:40;background:#fff;color:#1d1440;font-weight:800;border-radius:99px;padding:10px 18px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90%;text-align:center}
+#hubToast[hidden]{display:none}
 .meline{color:var(--mut);font-size:13px;margin-top:10px;text-align:center}
 .meline button{background:none;border:0;color:#cfc6f5;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0 4px}
 .bigcode{font-size:28px;font-weight:900;letter-spacing:3px;text-align:center;background:#150f33;border-radius:14px;padding:16px;margin:10px 0;user-select:all}
@@ -117,7 +135,8 @@ nav button.running .dot{display:block}
         <button data-og="whot"><i>🃏</i>Whot<small>2–4 players</small></button>
         <button data-og="imposter" disabled><i>🕵️</i>Imposter<small>soon</small></button>
       </div>
-      <div class="btn2"><button class="lbbtn" id="bLb">🏆 Leaderboard</button><button class="lbbtn alt" id="bMe">📜 My games</button></div>
+      <button class="lbbtn" id="bLb">🏆 Leaderboard</button>
+      <div class="btn2" style="margin-top:0"><button class="lbbtn alt" id="bFr">👥 Friends<span class="nbadge" id="frBadge" hidden></span></button><button class="lbbtn alt" id="bMe">📜 My games</button></div>
       <div class="meline" id="meLine"></div>
     </div>
     <div class="links"><button id="bFb">Send feedback</button><button id="bPriv">Privacy</button></div>
@@ -171,6 +190,22 @@ nav button.running .dot{display:block}
   <ol class="lb" id="lbList"></ol>
   <div class="row"><button class="pri" data-close>Close</button></div>
 </div></div>
+<div class="sheet" id="frSheet"><div class="pane">
+  <h2>👥 Friends</h2>
+  <p id="frMine" style="font-size:14px;margin:0 0 4px"></p>
+  <label for="frAdd">Add a friend by username</label>
+  <div class="addrow"><input id="frAdd" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Their username"><button id="frAddB">Add</button></div>
+  <div class="err" id="frMsg"></div>
+  <div id="frBody"></div>
+  <div class="row"><button class="pri" data-close>Close</button></div>
+</div></div>
+<div class="sheet" id="invSheet"><div class="pane">
+  <h2 id="invTitle">Invite</h2>
+  <p style="margin:0">Pick a game. They get the invite when Game Room is open on their phone.</p>
+  <div class="gpick" id="invPick"></div>
+  <div class="err" id="invErr"></div>
+  <div class="row"><button class="sec" data-close>Cancel</button></div>
+</div></div>
 <div class="sheet" id="meSheet"><div class="pane">
   <h2 id="meTitle">My games</h2>
   <div id="meBody"></div>
@@ -183,15 +218,17 @@ nav button.running .dot{display:block}
   <ul>
     <li><b>Anonymous counts.</b> A random ID saved on this device (not your name), when you visit, start or finish a game, how long you stay, and your country, worked out from your connection.</li>
     <li><b>Feedback you send.</b> Including a contact, if you add one.</li>
-    <li><b>Your account, if you sign in.</b> Signing in with Google is only for online play and saving your games. We keep an account ID from Google (not your email), your username, your online results, and the games you finish while signed in (the game, the nicknames in it, and who won). You can delete all of it from My games.</li>
+    <li><b>Your account, if you sign in.</b> Signing in with Google is only for online play and saving your games. We keep an account ID from Google (not your email), your username, your online results, and the games you finish while signed in (the game, the nicknames in it, and who won). If you add friends, we keep your friends list and game invites, and your friends can see when you have Game Room open. You can delete all of it from My games.</li>
   </ul>
   <p><b>Your nickname</b> stays on your phone and is shared only with the people in your game. Phones connect directly to each other. When a network blocks that, the game goes through a Cloudflare relay.</p>
   <p><b>Imposter computer players.</b> When an Imposter game has computer players, that game's secret word, clues and nicknames are sent to Anthropic's Claude AI so the computer players can take their turns.</p>
   <p>Questions, or want your data removed? Use Send feedback.</p>
   <div class="row"><button class="pri" data-close>Got it</button></div>
 </div></div>
+<div id="invBar" role="alert" hidden><span id="invText"></span><button id="invJoin">Join</button><button class="no" id="invNo" aria-label="Dismiss">✕</button></div>
+<div id="hubToast" hidden></div>
 <nav>
-  <button data-t="home" class="on"><i>🏠</i>Home</button>
+  <button data-t="home" class="on"><i>🏠</i>Home<span class="nb" id="homeBadge" hidden></span></button>
   <button data-t="ludo"><i>🎲</i>Ludo<span class="dot"></span></button>
   <button data-t="whot"><i>🃏</i>Whot<span class="dot"></span></button>
   <button data-t="imposter"><i>🕵️</i>Imposter<span class="dot"></span></button>
@@ -245,7 +282,7 @@ const GOOGLE_ID='76550352896-gtkj0pfar45jvkik64fui27bpl785ht9.apps.googleusercon
 let afterName=null,pendTok=null,gsiP=null;
 function meLine(){const u=user();$('#meLine').innerHTML=u?`Signed in as <b>${esc(u.name)}</b> · <button id="signOut">Sign out</button>`:'';
   const b=$('#signOut');if(b)b.onclick=signOut}
-function signOut(){const u=user();localStorage.removeItem('gr.user');meLine();try{window.google&&google.accounts.id.disableAutoSelect()}catch{}
+function signOut(){const u=user();localStorage.removeItem('gr.user');meLine();if(typeof FR!=='undefined'){FR=null;$('#invBar').hidden=true;$('#frBadge').hidden=true;$('#homeBadge').hidden=true}try{window.google&&google.accounts.id.disableAutoSelect()}catch{}
   if(u)api('/auth/signout',{code:u.code}).catch(()=>{})}
 function loadGsi(){if(window.__fakeGsi)return Promise.resolve();return gsiP||(gsiP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=ok;sc.onerror=()=>{gsiP=null;no()};document.head.appendChild(sc)}))}
 async function needUser(then,title){if(user())return then();afterName=then;$('#siTitle').textContent=title||'Sign in to play online';
@@ -258,7 +295,7 @@ async function onGoogle(resp){$('#siErr').textContent='Signing in…';
     if(r.name)return saved({name:r.name,code:r.token});
     pendTok=r.token;$('#siStep').hidden=true;$('#nmStep').hidden=false;$('#unErr').textContent='';setTimeout(()=>$('#unName').focus(),200)}
   catch(e){$('#siErr').textContent=e.message}}
-function saved(u){localStorage.setItem('gr.user',JSON.stringify(u));pendTok=null;sheet('#nameSheet',false);meLine();const t=afterName;afterName=null;t&&t()}
+function saved(u){localStorage.setItem('gr.user',JSON.stringify(u));pendTok=null;sheet('#nameSheet',false);meLine();if(typeof pollFriends==='function')setTimeout(pollFriends,0);const t=afterName;afterName=null;t&&t()}
 $('#unSave').onclick=async()=>{const n=$('#unName').value.trim(),b=$('#unSave');b.disabled=true;$('#unErr').textContent='';
   try{const r=await api('/user/claim',{code:pendTok,name:n});saved({name:r.name,code:pendTok})}catch(e){$('#unErr').textContent=e.message}b.disabled=false};
 $('#unName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#unSave').click()});
@@ -317,12 +354,76 @@ async function loadMe(more){const u=user(),body=$('#meBody');
     body.innerHTML='<div class="empty">Could not load your games. Check your connection.</div>'}}
 function openMe(){needUser(()=>{sheet('#meSheet',true);loadMe(false)},'Sign in to save your games')}
 $('#bMe').onclick=openMe;
+/* ---------- Friends: add by username, requests, invite into your game ---------- */
+const HANDLE={whot:'__whot',ludo:'__ludo',imposter:'__imp'},NAMEKEY={whot:'whot.name',ludo:'ludo.name',imposter:'imp.name'};
+let FR=null,frTimer=0,seenInv=new Set(JSON.parse(sessionStorage.getItem('gr.seenInv')||'[]')),barInv=null;
+function hubToast(t){const el=$('#hubToast');el.textContent=t;el.hidden=false;clearTimeout(hubToast.t);hubToast.t=setTimeout(()=>el.hidden=true,3200)}
+function gameWin(g){const f=$('#v-'+g+' iframe');try{return f&&f.contentWindow&&f.contentWindow[HANDLE[g]]||null}catch{return null}}
+function roomOf(g){const w=gameWin(g);try{return w&&w.code||null}catch{return null}}
+async function refreshFriends(){const u=user();if(!u||!BETA)return;
+  try{FR=await api('/friends',{code:u.code})}catch(e){if(/signed out/i.test(e.message)){localStorage.removeItem('gr.user');meLine()}return}
+  const n=FR.incoming.length+FR.invites.filter(i=>!seenInv.has(i.id)).length;
+  $('#frBadge').textContent=n;$('#frBadge').hidden=!n;$('#homeBadge').textContent=n;$('#homeBadge').hidden=!n;
+  showInvite();if($('#frSheet').classList.contains('on'))renderFriends()}
+function pollFriends(){clearTimeout(frTimer);if(document.visibilityState==='visible')refreshFriends();frTimer=setTimeout(pollFriends,20000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollFriends()});
+function showInvite(){const i=FR&&FR.invites.find(i=>!seenInv.has(i.id));barInv=i||null;
+  if(!i){$('#invBar').hidden=true;return}
+  $('#invText').textContent=`${GICON[i.game]} ${i.from} invited you to ${GNAME[i.game]}`;$('#invBar').hidden=false}
+function markSeen(i){seenInv.add(i.id);sessionStorage.setItem('gr.seenInv',JSON.stringify([...seenInv].slice(-50)));const u=user();if(u)api('/friends/dismiss',{code:u.code,id:i.id}).catch(()=>{});
+  if(FR)FR.invites=FR.invites.filter(x=>x.id!==i.id);refreshBadges();showInvite()}
+function refreshBadges(){if(!FR)return;const n=FR.incoming.length+FR.invites.filter(i=>!seenInv.has(i.id)).length;$('#frBadge').textContent=n;$('#frBadge').hidden=!n;$('#homeBadge').textContent=n;$('#homeBadge').hidden=!n}
+$('#invNo').onclick=()=>{if(barInv)markSeen(barInv)};
+$('#invJoin').onclick=()=>{const i=barInv;if(!i)return;
+  const w=gameWin(i.game),busy=w&&w.code&&w.code!==i.room;
+  if(busy&&!confirm(`Join ${i.from}'s ${GNAME[i.game]} game? This leaves the ${GNAME[i.game]} game you're in.`))return;
+  markSeen(i);const u=user();try{if(u&&!localStorage.getItem(NAMEKEY[i.game]))localStorage.setItem(NAMEKEY[i.game],JSON.stringify(u.name))}catch{}
+  $$('.sheet.on').forEach(s=>s.classList.remove('on'));if(w&&w.code===i.room)show(i.game);else show(i.game,i.room)};
+function renderFriends(){const u=user(),b=$('#frBody');if(!FR){b.innerHTML='<div class="spin"></div>';return}
+  $('#frMine').innerHTML=`Your username is <b>${esc(u.name)}</b>. Share it so friends can add you.`;
+  const li=(name,sub,btns)=>`<li><span class="nm">${esc(name)}${sub?`<small>${sub}</small>`:''}</span>${btns}</li>`;
+  let h='';
+  if(FR.incoming.length)h+='<div class="fsec">Friend requests</div><ul class="fl">'+FR.incoming.map(n=>li(n,'wants to be friends',`<button class="go" data-acc="${esc(n)}">Accept</button><button class="x" data-dec="${esc(n)}" aria-label="Decline">✕</button>`)).join('')+'</ul>';
+  h+='<div class="fsec">Your friends</div>'+(FR.friends.length?'<ul class="fl">'+FR.friends.map(f=>`<li><span class="od ${f.online?'on':''}"></span><span class="nm">${esc(f.name)}<small>${f.online?'On Game Room now':'Not on right now'}</small></span><button class="go" data-inv="${esc(f.name)}">Invite</button><button class="x" data-rm="${esc(f.name)}" aria-label="Remove ${esc(f.name)}">⋯</button></li>`).join('')+'</ul>'
+    :'<div class="empty" style="padding:14px 6px">No friends yet. Add someone by their username above.</div>');
+  if(FR.outgoing.length)h+='<div class="fsec">Sent requests</div><ul class="fl">'+FR.outgoing.map(n=>li(n,'waiting for them to accept',`<button data-cancel="${esc(n)}">Cancel</button>`)).join('')+'</ul>';
+  b.innerHTML=h}
+async function frDo(path,name,extra){const u=user();try{return await api(path,{code:u.code,name,...extra})}catch(e){$('#frMsg').textContent=e.message;return null}finally{refreshFriends()}}
+$('#frBody').onclick=async e=>{const t=e.target.closest('button');if(!t)return;$('#frMsg').textContent='';
+  if(t.dataset.acc){t.disabled=true;await frDo('/friends/respond',t.dataset.acc,{accept:true});hubToast(`You and ${t.dataset.acc} are now friends`)}
+  else if(t.dataset.dec){t.disabled=true;await frDo('/friends/respond',t.dataset.dec,{accept:false})}
+  else if(t.dataset.cancel){t.disabled=true;await frDo('/friends/remove',t.dataset.cancel)}
+  else if(t.dataset.rm){if(confirm(`Remove ${t.dataset.rm} from your friends?`))await frDo('/friends/remove',t.dataset.rm)}
+  else if(t.dataset.inv)openInvite(t.dataset.inv)};
+async function addFriend(){const n=$('#frAdd').value.trim();if(!n)return;const b=$('#frAddB');b.disabled=true;$('#frMsg').textContent='';
+  const r=await frDo('/friends/request',n);b.disabled=false;
+  if(r){$('#frAdd').value='';hubToast(r.status==='friends'?`You and ${r.name} are now friends`:`Friend request sent to ${r.name}`)}}
+$('#frAddB').onclick=addFriend;$('#frAdd').addEventListener('keydown',e=>{if(e.key==='Enter')addFriend()});
+function openFriends(){needUser(()=>{sheet('#frSheet',true);$('#frMsg').textContent='';renderFriends();refreshFriends()},'Sign in to add friends')}
+$('#bFr').onclick=openFriends;
+let invTo=null;
+function openInvite(name){invTo=name;$('#invTitle').textContent='Invite '+name;$('#invErr').textContent='';
+  $('#invPick').innerHTML=['whot','ludo','imposter'].map(g=>{const c=roomOf(g);return`<button data-g="${g}">${GICON[g]} ${GNAME[g]}<small>${c?'Your game · code '+c:'Start a new game'}</small></button>`}).join('');
+  sheet('#invSheet',true)}
+async function ensureRoom(g){let c=roomOf(g);if(c)return c;
+  const u=user();try{if(!localStorage.getItem(NAMEKEY[g]))localStorage.setItem(NAMEKEY[g],JSON.stringify(u.name))}catch{}
+  show(g);for(let t=0;t<75;t++){await new Promise(r=>setTimeout(r,200));const f=$('#v-'+g+' iframe'),w=f&&f.contentWindow;if(!w||!gameWin(g))continue;c=roomOf(g);if(c)return c;
+    const d=w.document,nm=d.getElementById('nm'),bc=d.getElementById('bCreate');
+    if(bc&&bc.getClientRects().length&&!w.__grCreating){if(nm&&!nm.value.trim()){nm.value=u.name;nm.dispatchEvent(new Event('input'))}w.__grCreating=1;bc.click()}}
+  return roomOf(g)}
+$('#invPick').onclick=async e=>{const b=e.target.closest('button');if(!b||!invTo)return;const g=b.dataset.g,name=invTo;
+  $$('#invPick button').forEach(x=>x.disabled=true);$('#invErr').textContent='Setting up the game…';
+  const room=await ensureRoom(g);
+  if(!room){$('#invErr').textContent='Could not start the game. Open it, create a game, then try again.';$$('#invPick button').forEach(x=>x.disabled=false);return}
+  const u=user();try{await api('/friends/invite',{code:u.code,name,game:g,room});sheet('#invSheet',false);sheet('#frSheet',false);show(g);hubToast(`Invite sent to ${name}`)}
+  catch(err){$('#invErr').textContent=err.message;$$('#invPick button').forEach(x=>x.disabled=false)}};
 $('#meOut').onclick=()=>{signOut();sheet('#meSheet',false)};
 $('#meDel').onclick=async()=>{const u=user();if(!u)return;
   if(!confirm(`Delete your account "${u.name}"? This removes your username, saved games and leaderboard points. It can't be undone.`))return;
   try{await api('/account/delete',{code:u.code});localStorage.removeItem('gr.user');meLine();sheet('#meSheet',false);try{window.google&&google.accounts.id.disableAutoSelect()}catch{}alert('Your account was deleted.')}
   catch(e){alert(e.message)}};
 meLine();
+if(user()&&BETA)pollFriends();
 const q=new URLSearchParams(location.search),g=q.get('g'),j=(q.get('join')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4);
 show(g&&GAMES[g]?g:'home',j||null);
 </script>
