@@ -34,6 +34,7 @@ h1{font-size:34px;margin:0 0 4px;letter-spacing:-.5px}
 .ludo{background:linear-gradient(135deg,#1c7c8c,#0f3341)}
 .whot{background:linear-gradient(135deg,#d12a45,#6e0f20)}
 .imposter{background:linear-gradient(135deg,#7b4dff,#2a1670)}
+.chess{background:linear-gradient(135deg,#4b8794,#16252b)}
 .tip{color:var(--mut);font-size:13px;line-height:1.5;margin-top:18px}
 nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bar);display:flex;border-top:1px solid rgba(255,255,255,.08);z-index:5}
 nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;position:relative}
@@ -128,6 +129,7 @@ nav button .nb{position:absolute;top:6px;right:calc(50% - 22px);min-width:16px;h
     <button class="card ludo" data-g="ludo"><div class="ic">🎲</div><div><b>Ludo</b><span>Race your four pieces home. 2–4 players, on one phone or each on your own.</span></div><em class="live">OPEN</em></button>
     <button class="card whot" data-g="whot"><div class="ic">🃏</div><div><b>Whot</b><span>The Naija card game, with your house rules. Play friends or the computer.</span></div><em class="live">OPEN</em></button>
     <button class="card imposter" data-g="imposter"><div class="ic">🕵️</div><div><b>Imposter</b><span>Everyone knows the word except the imposter. 3–8 players, AI players optional.</span></div><em class="live">OPEN</em></button>
+    <button class="card chess" data-g="chess"><div class="ic">♟️</div><div><b>Chess</b><span>Two players, each on their own phone. Or play the computer: easy, medium or hard.</span></div><em class="live">NEW</em></button>
     <p class="tip">Switching tabs keeps each game going, so you can hop between them. To get this on your phone like an app: Share → Add to Home Screen.</p>
     <div class="online" id="online" hidden>
       <h2>Play online</h2>
@@ -136,6 +138,7 @@ nav button .nb{position:absolute;top:6px;right:calc(50% - 22px);min-width:16px;h
         <button data-og="ludo"><i>🎲</i>Ludo<small>2–4 players</small></button>
         <button data-og="whot"><i>🃏</i>Whot<small>2–4 players</small></button>
         <button data-og="imposter"><i>🕵️</i>Imposter<small>2–6 players + computer</small></button>
+        <button data-og="chess"><i>♟️</i>Chess<small>2 players</small></button>
       </div>
       <button class="lbbtn" id="bLb">🏆 Leaderboard</button>
       <div class="btn2" style="margin-top:0"><button class="lbbtn alt" id="bFr">👥 Friends<span class="nbadge" id="frBadge" hidden></span></button><button class="lbbtn alt" id="bMe">📜 My games</button></div>
@@ -146,12 +149,13 @@ nav button .nb{position:absolute;top:6px;right:calc(50% - 22px);min-width:16px;h
   <div class="view" id="v-ludo"></div>
   <div class="view" id="v-whot"></div>
   <div class="view" id="v-imposter"></div>
+  <div class="view" id="v-chess"></div>
 </div>
 <div class="sheet" id="fbSheet"><div class="pane">
   <h2>Send feedback</h2>
   <p>Found a bug, got an idea, or want a new game? Tell us.</p>
   <label for="fbGame">About</label>
-  <select id="fbGame"><option value="hub">Game Room in general</option><option value="ludo">Ludo</option><option value="whot">Whot</option><option value="imposter">Imposter</option></select>
+  <select id="fbGame"><option value="hub">Game Room in general</option><option value="ludo">Ludo</option><option value="whot">Whot</option><option value="imposter">Imposter</option><option value="chess">Chess</option></select>
   <label for="fbText">Your message</label>
   <textarea id="fbText" maxlength="1500" placeholder="What happened, or what would make it better?"></textarea>
   <label for="fbContact">Email or WhatsApp number (only if you want a reply)</label>
@@ -186,7 +190,7 @@ nav button .nb{position:absolute;top:6px;right:calc(50% - 22px);min-width:16px;h
 </div></div>
 <div class="sheet" id="lbSheet"><div class="pane">
   <h2>🏆 Leaderboard</h2>
-  <div class="seg" id="lbGame"><button data-v="all" class="on">All games</button><button data-v="ludo">Ludo</button><button data-v="whot">Whot</button><button data-v="imposter">Imposter</button></div>
+  <div class="seg" id="lbGame"><button data-v="all" class="on">All games</button><button data-v="ludo">Ludo</button><button data-v="whot">Whot</button><button data-v="imposter">Imposter</button><button data-v="chess">Chess</button></div>
   <div class="seg" id="lbPer"><button data-v="week" class="on">This week</button><button data-v="all">All time</button></div>
   <p style="font-size:13px;color:var(--mut);margin:8px 2px 0">Online games only: 3 points for a win, 1 for playing to the end.</p>
   <ol class="lb" id="lbList"></ol>
@@ -243,9 +247,10 @@ nav button .nb{position:absolute;top:6px;right:calc(50% - 22px);min-width:16px;h
   <button data-t="ludo"><i>🎲</i>Ludo<span class="dot"></span></button>
   <button data-t="whot"><i>🃏</i>Whot<span class="dot"></span></button>
   <button data-t="imposter"><i>🕵️</i>Imposter<span class="dot"></span></button>
+  <button data-t="chess"><i>♟️</i>Chess<span class="dot"></span></button>
 </nav>
 <script>
-const GAMES={ludo:'/ludo/',whot:'/whot/',imposter:'/imposter/'};
+const GAMES={ludo:'/ludo/',whot:'/whot/',imposter:'/imposter/',chess:'/chess/'};
 /* anonymous counts: visits and time on site */
 const GR_API='https://gameroom-api.ame-oom.workers.dev',GR_T0=Date.now();
 const GR_OFF=/[?&]speed=/.test(location.search)||location.protocol==='file:'||/^(localhost|127\.)/.test(location.hostname);
@@ -341,7 +346,7 @@ const segs=(id,set)=>$$(id+' button').forEach(b=>b.onclick=()=>{$$(id+' button')
 segs('#lbGame',v=>lbG=v);segs('#lbPer',v=>lbP=v);
 $('#bLb').onclick=()=>{sheet('#lbSheet',true);loadLb()};
 /* ---------- My games: history, totals, sign out, delete account ---------- */
-const GICON={ludo:'🎲',whot:'🃏',imposter:'🕵️'},GNAME={ludo:'Ludo',whot:'Whot',imposter:'Imposter'},MODE={friends:'With friends',computer:'Vs the computer',online:'Online',local:'Same phone'};
+const GICON={ludo:'🎲',whot:'🃏',imposter:'🕵️',chess:'♟️'},GNAME={ludo:'Ludo',whot:'Whot',imposter:'Imposter',chess:'Chess'},MODE={friends:'With friends',computer:'Vs the computer',online:'Online',local:'Same phone'};
 function when(ts){const d=new Date(ts),now=new Date(),day=864e5,t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   if(d.toDateString()===now.toDateString())return'Today '+t;if(d.toDateString()===new Date(now-day).toDateString())return'Yesterday '+t;
   return d.toLocaleDateString([],{day:'numeric',month:'short',...(d.getFullYear()!==now.getFullYear()?{year:'numeric'}:{})})+' '+t}
@@ -354,7 +359,7 @@ let meOldest=0;
 async function loadMe(more){const u=user(),body=$('#meBody');
   if(!more){body.innerHTML='<div class="spin"></div>';$('#meTitle').textContent=u?u.name:'My games'}
   try{const r=await api('/history',{code:u.code,before:more?meOldest:0});$('#meAcct').hidden=false;
-    const T=r.totals||{},tiles=['whot','ludo','imposter'].map(g=>{const t=T[g]||{played:0,won:0};return`<div><b>${GICON[g]} ${GNAME[g]}</b>${t.played?`Won ${t.won} of ${t.played}`:'No games yet'}</div>`}).join('');
+    const T=r.totals||{},tiles=['whot','ludo','imposter','chess'].map(g=>{const t=T[g]||{played:0,won:0};return`<div><b>${GICON[g]} ${GNAME[g]}</b>${t.played?`Won ${t.won} of ${t.played}`:'No games yet'}</div>`}).join('');
     const rows=r.games.map(histRow).join('');if(r.games.length)meOldest=r.games[r.games.length-1].ts;
     const moreBtn=r.games.length===30?'<div style="text-align:center"><button class="linkbtn" id="meMore">Show older games</button></div>':'';
     if(more){$('#meMore')?.parentElement.remove();$('#histList').insertAdjacentHTML('beforeend',rows);body.insertAdjacentHTML('beforeend',moreBtn)}
@@ -366,7 +371,7 @@ async function loadMe(more){const u=user(),body=$('#meBody');
 function openMe(){needUser(()=>{sheet('#meSheet',true);loadMe(false)},'Sign in to save your games')}
 $('#bMe').onclick=openMe;
 /* ---------- Friends: add by username, requests, invite into your game ---------- */
-const HANDLE={whot:'__whot',ludo:'__ludo',imposter:'__imp'},NAMEKEY={whot:'whot.name',ludo:'ludo.name',imposter:'imp.name'};
+const HANDLE={whot:'__whot',ludo:'__ludo',imposter:'__imp',chess:'__chess'},NAMEKEY={whot:'whot.name',ludo:'ludo.name',imposter:'imp.name',chess:'chess.name'};
 let FR=null,frTimer=0,seenInv=new Set(JSON.parse(sessionStorage.getItem('gr.seenInv')||'[]')),barInv=null;
 function hubToast(t){const el=$('#hubToast');el.textContent=t;el.hidden=false;clearTimeout(hubToast.t);hubToast.t=setTimeout(()=>el.hidden=true,3200)}
 function gameWin(g){const f=$('#v-'+g+' iframe');try{return f&&f.contentWindow&&f.contentWindow[HANDLE[g]]||null}catch{return null}}
@@ -441,7 +446,7 @@ function openFromUrl(url){try{const q=new URL(url,location.href).searchParams,g=
 $('#bFr').onclick=openFriends;
 let invTo=null;
 function openInvite(name){invTo=name;$('#invTitle').textContent='Invite '+name;$('#invErr').textContent='';
-  $('#invPick').innerHTML=['whot','ludo','imposter'].map(g=>{const c=roomOf(g);return`<button data-g="${g}">${GICON[g]} ${GNAME[g]}<small>${c?'Your game · code '+c:'Start a new game'}</small></button>`}).join('');
+  $('#invPick').innerHTML=['whot','ludo','imposter','chess'].map(g=>{const c=roomOf(g);return`<button data-g="${g}">${GICON[g]} ${GNAME[g]}<small>${c?'Your game · code '+c:'Start a new game'}</small></button>`}).join('');
   sheet('#invSheet',true)}
 async function ensureRoom(g){let c=roomOf(g);if(c)return c;
   const u=user();try{if(!localStorage.getItem(NAMEKEY[g]))localStorage.setItem(NAMEKEY[g],JSON.stringify(u.name))}catch{}

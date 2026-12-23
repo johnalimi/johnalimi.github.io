@@ -3,7 +3,7 @@
 import pathlib,re,sys
 src=(pathlib.Path(__file__).parent/'react.js').read_text().strip()
 home=pathlib.Path.home()/'Documents'
-for g in ['Whot','Ludo','Imposter']:
+for g in ['Whot','Ludo','Imposter','Chess']:
     p=home/g/'index.html';s=p.read_text()
     n=len(re.findall(r'/\*GRX:BEGIN',s))
     if n!=1:sys.exit(f'{g}: expected one GRX marker, found {n}')

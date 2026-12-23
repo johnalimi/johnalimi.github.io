@@ -96,7 +96,7 @@ input.search{background:var(--surface-0);border:1px solid var(--line);color:#fff
 <script>
 const API='https://gameroom-api.ame-oom.workers.dev',GOOGLE_ID='76550352896-gtkj0pfar45jvkik64fui27bpl785ht9.apps.googleusercontent.com';
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const GAMES=['ludo','whot','imposter'],GN={ludo:'Ludo',whot:'Whot',imposter:'Imposter'},SER={ludo:'#338ced',whot:'#e76624',imposter:'#00a888'};   // categorical slots 1-3 (dark), validated on #1c1640
+const GAMES=['ludo','whot','imposter','chess'],GN={ludo:'Ludo',whot:'Whot',imposter:'Imposter',chess:'Chess'},SER={ludo:'#338ced',whot:'#e76624',imposter:'#00a888',chess:'#d28e05'};   // categorical slots 1-4 (dark), validated on #1c1640 (slot 5 #e24d8b also passes)
 const MODE={friends:'Friends',computer:'Computer',online:'Online',local:'Same phone'};
 const fmt=n=>n==null?'–':Number(n).toLocaleString(),pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 let token=null,days=7,D=null,timer=0;
