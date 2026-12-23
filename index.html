@@ -207,6 +207,12 @@ nav button .nb{position:absolute;top:6px;right:calc(50% - 22px);min-width:16px;h
   <div class="err" id="invErr"></div>
   <div class="row"><button class="sec" data-close>Cancel</button></div>
 </div></div>
+<div class="sheet" id="ilSheet"><div class="pane">
+  <h2 id="ilTitle">Invite friends</h2>
+  <p style="margin:0" id="ilSub"></p>
+  <div id="ilBody"></div>
+  <div class="row"><button class="pri" data-close>Done</button></div>
+</div></div>
 <div class="sheet" id="meSheet"><div class="pane">
   <h2 id="meTitle">My games</h2>
   <div id="meBody"></div>
@@ -421,6 +427,19 @@ $('#invPick').onclick=async e=>{const b=e.target.closest('button');if(!b||!invTo
   if(!room){$('#invErr').textContent='Could not start the game. Open it, create a game, then try again.';$$('#invPick button').forEach(x=>x.disabled=false);return}
   const u=user();try{await api('/friends/invite',{code:u.code,name,game:g,room});sheet('#invSheet',false);sheet('#frSheet',false);show(g);hubToast(`Invite sent to ${name}`)}
   catch(err){$('#invErr').textContent=err.message;$$('#invPick button').forEach(x=>x.disabled=false)}};
+/* from a game lobby: invite friends into that room */
+let ilFor=null;const ilSent=new Set();
+window.__hubCanInvite=()=>BETA&&!!user();
+window.__hubInviteFor=(g,room)=>{if(!GNAME[g]||!/^[A-Z0-9]{4}$/.test(String(room||'')))return;
+  needUser(()=>{if(!ilFor||ilFor.room!==room)ilSent.clear();ilFor={g,room};$('#ilTitle').textContent='Invite friends to '+GNAME[g];
+    $('#ilSub').textContent=`They get an invite to join code ${room} when Game Room is open on their phone.`;renderIl();sheet('#ilSheet',true);refreshFriends().then(renderIl)},'Sign in to invite friends')};
+function renderIl(){if(!ilFor)return;const b=$('#ilBody');
+  if(!FR){b.innerHTML='<div class="empty">Loading friends…</div>';return}
+  if(!FR.friends.length){b.innerHTML='<div class="empty">No friends yet.</div><div class="row"><button class="sec" id="ilAdd">Add friends</button></div>';$('#ilAdd').onclick=()=>{sheet('#ilSheet',false);openFriends()};return}
+  const fs=[...FR.friends].sort((a,c)=>(c.online?1:0)-(a.online?1:0));
+  b.innerHTML='<ul class="fl">'+fs.map(f=>`<li><span class="od ${f.online?'on':''}"></span><span class="nm">${esc(f.name)}<small>${f.online?'On Game Room now':'Not on right now'}</small></span>${ilSent.has(f.name)?'<button disabled>Invited ✓</button>':`<button class="go" data-il="${esc(f.name)}">Invite</button>`}</li>`).join('')+'</ul>'}
+$('#ilBody').onclick=async e=>{const t=e.target.closest('[data-il]');if(!t||!ilFor)return;const name=t.dataset.il,u=user();t.disabled=true;
+  try{await api('/friends/invite',{code:u.code,name,game:ilFor.g,room:ilFor.room});ilSent.add(name);renderIl();hubToast(`Invite sent to ${name}`)}catch(err){t.disabled=false;hubToast(err.message)}};
 $('#meOut').onclick=()=>{signOut();sheet('#meSheet',false)};
 $('#meDel').onclick=async()=>{const u=user();if(!u)return;
   if(!confirm(`Delete your account "${u.name}"? This removes your username, saved games and leaderboard points. It can't be undone.`))return;
