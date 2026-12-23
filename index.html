@@ -42,6 +42,21 @@ nav button.on{color:#fff}
 nav button.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:#fff}
 nav button .dot{position:absolute;top:10px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#3ddc97;display:none}
 nav button.running .dot{display:block}
+.links{display:flex;gap:18px;margin-top:14px}
+.links button{background:none;border:0;color:#cfc6f5;font:inherit;font-size:14px;font-weight:700;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .pane{background:#221852;width:100%;max-width:520px;max-height:88%;overflow-y:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 10px;font-size:22px}
+.sheet p,.sheet li{color:#ddd6fb;font-size:15px;line-height:1.5}
+.sheet ul{padding-left:20px;margin:6px 0 12px}
+.sheet label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px;font-weight:700}
+.sheet textarea,.sheet input,.sheet select{width:100%;border:1px solid rgba(255,255,255,.18);background:#150f33;color:#fff;border-radius:12px;padding:12px;font:inherit;font-size:16px}
+.sheet textarea{min-height:120px;resize:vertical}
+.sheet .row{display:flex;gap:10px;margin-top:16px}
+.sheet .row button{flex:1;border:0;border-radius:99px;padding:14px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.pri{background:#fff;color:#1d1440}.sec{background:rgba(255,255,255,.12);color:#fff}
+.fbmsg{min-height:20px;font-size:14px;margin-top:8px;color:#9ff0c8}
 </style>
 </head>
 <body>
@@ -53,11 +68,36 @@ nav button.running .dot{display:block}
     <button class="card whot" data-g="whot"><div class="ic">🃏</div><div><b>Whot</b><span>The Naija card game, with your house rules. Play friends or the computer.</span></div><em class="live">OPEN</em></button>
     <button class="card imposter" data-g="imposter"><div class="ic">🕵️</div><div><b>Imposter</b><span>Everyone knows the word except the imposter. 3–8 players, AI players optional.</span></div><em class="live">OPEN</em></button>
     <p class="tip">Switching tabs keeps each game going, so you can hop between them. To get this on your phone like an app: Share → Add to Home Screen.</p>
+    <div class="links"><button id="bFb">Send feedback</button><button id="bPriv">Privacy</button></div>
   </div></div>
   <div class="view" id="v-ludo"></div>
   <div class="view" id="v-whot"></div>
   <div class="view" id="v-imposter"></div>
 </div>
+<div class="sheet" id="fbSheet"><div class="pane">
+  <h2>Send feedback</h2>
+  <p>Found a bug, got an idea, or want a new game? Tell us.</p>
+  <label for="fbGame">About</label>
+  <select id="fbGame"><option value="hub">Game Room in general</option><option value="ludo">Ludo</option><option value="whot">Whot</option><option value="imposter">Imposter</option></select>
+  <label for="fbText">Your message</label>
+  <textarea id="fbText" maxlength="1500" placeholder="What happened, or what would make it better?"></textarea>
+  <label for="fbContact">Email or WhatsApp number (only if you want a reply)</label>
+  <input id="fbContact" maxlength="120" autocomplete="off">
+  <div class="fbmsg" id="fbMsg"></div>
+  <div class="row"><button class="sec" data-close>Cancel</button><button class="pri" id="fbSend">Send</button></div>
+</div></div>
+<div class="sheet" id="privSheet"><div class="pane">
+  <h2>Privacy</h2>
+  <p>Game Room has no sign-up, no ads, and does not sell data. Here is what it does collect:</p>
+  <ul>
+    <li><b>Anonymous counts.</b> A random ID saved on this device (not your name), when you visit, start or finish a game, how long you stay, and your country, worked out from your connection.</li>
+    <li><b>Feedback you send.</b> Including a contact, if you add one.</li>
+  </ul>
+  <p><b>Your nickname</b> stays on your phone and is shared only with the people in your game. Phones connect directly to each other. When a network blocks that, the game goes through a Cloudflare relay.</p>
+  <p><b>Imposter computer players.</b> When an Imposter game has computer players, that game's secret word, clues and nicknames are sent to Anthropic's Claude AI so the computer players can take their turns.</p>
+  <p>Questions, or want your data removed? Use Send feedback.</p>
+  <div class="row"><button class="pri" data-close>Got it</button></div>
+</div></div>
 <nav>
   <button data-t="home" class="on"><i>🏠</i>Home</button>
   <button data-t="ludo"><i>🎲</i>Ludo<span class="dot"></span></button>
@@ -93,6 +133,16 @@ function show(t,join){
 }
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 $$('.card').forEach(b=>b.onclick=()=>show(b.dataset.g));
+const sheet=(id,on)=>$(id).classList.toggle('on',on);
+$$('.sheet').forEach(sh=>sh.onclick=e=>{if(e.target===sh||e.target.hasAttribute('data-close'))sh.classList.remove('on')});
+$('#bPriv').onclick=()=>sheet('#privSheet',true);
+$('#bFb').onclick=()=>{$('#fbMsg').textContent='';sheet('#fbSheet',true)};
+$('#fbSend').onclick=async()=>{const text=$('#fbText').value.trim();if(text.length<2){$('#fbMsg').textContent='Write a few words first.';return}
+  const b=$('#fbSend');b.disabled=true;$('#fbMsg').textContent='Sending…';
+  try{const r=await fetch(GR_API+'/feedback',{method:'POST',body:JSON.stringify({text,contact:$('#fbContact').value.trim(),game:$('#fbGame').value,vid:GR_VID})});
+    if(!r.ok)throw 0;$('#fbText').value='';$('#fbContact').value='';$('#fbMsg').textContent='Thanks! We got it.';setTimeout(()=>sheet('#fbSheet',false),1400)}
+  catch{$('#fbMsg').textContent='Could not send. Check your connection and try again.'}
+  b.disabled=false};
 const q=new URLSearchParams(location.search),g=q.get('g'),j=(q.get('join')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4);
 show(g&&GAMES[g]?g:'home',j||null);
 </script>
