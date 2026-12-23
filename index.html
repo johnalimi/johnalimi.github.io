@@ -125,29 +125,22 @@ nav button.running .dot{display:block}
   <div class="row"><button class="sec" data-close>Cancel</button><button class="pri" id="fbSend">Send</button></div>
 </div></div>
 <div class="sheet" id="nameSheet"><div class="pane">
-  <div id="nmPick">
+  <div id="siStep">
+    <h2>Sign in to play online</h2>
+    <p>Your account keeps your username, points and games, on any phone. Playing friends by code or the computer doesn't need an account.</p>
+    <div id="gBtn" style="display:flex;justify-content:center;min-height:48px;margin:18px 0 6px"></div>
+    <div class="err" id="siErr" style="text-align:center"></div>
+    <p style="font-size:13px;color:var(--mut);text-align:center">We only keep an account ID from Google and your username, not your email. Button not working? Open this page in Chrome or Safari.</p>
+    <div class="row"><button class="sec" data-close>Cancel</button></div>
+  </div>
+  <div id="nmStep" hidden>
     <h2>Pick a username</h2>
-    <p>This is the only thing other players and the leaderboard will see. No sign-up needed.</p>
+    <p>This is the only thing other players and the leaderboard will see. You can't change it later.</p>
     <label for="unName">Username</label>
     <input id="unName" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3–12 letters or numbers">
     <div class="err" id="unErr"></div>
     <div class="row"><button class="sec" data-close>Cancel</button><button class="pri" id="unSave">Save name</button></div>
-    <p style="text-align:center;margin-top:16px"><button class="linkish" id="toRestore" style="background:none;border:0;color:#cfc6f5;font:inherit;text-decoration:underline;cursor:pointer">Already have a name? Use your backup code</button></p>
   </div>
-  <div id="nmRestore" hidden>
-    <h2>Restore your name</h2>
-    <p>Type the backup code you saved when you picked your name.</p>
-    <label for="unCode">Backup code</label>
-    <input id="unCode" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
-    <div class="err" id="rcErr"></div>
-    <div class="row"><button class="sec" id="toPick">Back</button><button class="pri" id="rcGo">Restore</button></div>
-  </div>
-</div></div>
-<div class="sheet" id="codeSheet"><div class="pane">
-  <h2>You're <span id="csName"></span>!</h2>
-  <p>Take a screenshot of this backup code. It's the only way to get your name and points back if you change phones or clear your browser.</p>
-  <div class="bigcode" id="csCode"></div>
-  <div class="row"><button class="pri" id="csDone">I've saved it</button></div>
 </div></div>
 <div class="sheet sticky" id="matchSheet"><div class="pane" style="text-align:center">
   <div class="spin"></div>
@@ -170,6 +163,7 @@ nav button.running .dot{display:block}
   <ul>
     <li><b>Anonymous counts.</b> A random ID saved on this device (not your name), when you visit, start or finish a game, how long you stay, and your country, worked out from your connection.</li>
     <li><b>Feedback you send.</b> Including a contact, if you add one.</li>
+    <li><b>Online play account.</b> If you sign in with Google to play online, we keep an account ID from Google, your username, and your online results. Not your email.</li>
   </ul>
   <p><b>Your nickname</b> stays on your phone and is shared only with the people in your game. Phones connect directly to each other. When a network blocks that, the game goes through a Cloudflare relay.</p>
   <p><b>Imposter computer players.</b> When an Imposter game has computer players, that game's secret word, clues and nicknames are sent to Anthropic's Claude AI so the computer players can take their turns.</p>
@@ -227,20 +221,29 @@ $('#online').hidden=!BETA;
 const user=()=>{try{return JSON.parse(localStorage.getItem('gr.user')||'null')}catch{return null}};
 const api=(p,b)=>fetch(GR_API+p,{method:'POST',body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. Try again.');return j});
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let afterName=null;
-function meLine(){const u=user();$('#meLine').innerHTML=u?`Playing as <b>${esc(u.name)}</b> · <button id="showCode">backup code</button>`:'';
-  const b=$('#showCode');if(b)b.onclick=()=>showCode(false)}
-function needUser(then){if(user())return then();afterName=then;$('#nmPick').hidden=false;$('#nmRestore').hidden=true;$('#unErr').textContent='';sheet('#nameSheet',true);setTimeout(()=>$('#unName').focus(),200)}
-function saved(u,fresh){localStorage.setItem('gr.user',JSON.stringify(u));sheet('#nameSheet',false);meLine();if(fresh)showCode(true);else{const t=afterName;afterName=null;t&&t()}}
-function showCode(fresh){const u=user();$('#csName').textContent=u.name;$('#csCode').textContent=u.code;$('#csDone').textContent=fresh?"I've saved it":'Close';sheet('#codeSheet',true)}
-$('#csDone').onclick=()=>{sheet('#codeSheet',false);const t=afterName;afterName=null;t&&t()};
+const GOOGLE_ID='76550352896-gtkj0pfar45jvkik64fui27bpl785ht9.apps.googleusercontent.com';
+let afterName=null,pendTok=null,gsiP=null;
+function meLine(){const u=user();$('#meLine').innerHTML=u?`Signed in as <b>${esc(u.name)}</b> · <button id="signOut">Sign out</button>`:'';
+  const b=$('#signOut');if(b)b.onclick=signOut}
+function signOut(){const u=user();localStorage.removeItem('gr.user');meLine();try{window.google&&google.accounts.id.disableAutoSelect()}catch{}
+  if(u)api('/auth/signout',{code:u.code}).catch(()=>{})}
+function loadGsi(){if(window.__fakeGsi)return Promise.resolve();return gsiP||(gsiP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=ok;sc.onerror=()=>{gsiP=null;no()};document.head.appendChild(sc)}))}
+async function needUser(then){if(user())return then();afterName=then;
+  $('#siStep').hidden=false;$('#nmStep').hidden=true;$('#siErr').textContent='';sheet('#nameSheet',true);
+  try{await loadGsi();google.accounts.id.initialize({client_id:GOOGLE_ID,callback:onGoogle,auto_select:false,cancel_on_tap_outside:true});
+    $('#gBtn').innerHTML='';google.accounts.id.renderButton($('#gBtn'),{type:'standard',theme:'filled_blue',size:'large',shape:'pill',text:'continue_with',width:280})}
+  catch{$('#siErr').textContent='Could not load Google sign-in. Check your connection and try again.'}}
+async function onGoogle(resp){$('#siErr').textContent='Signing in…';
+  try{const r=await api('/auth/google',{credential:resp.credential});$('#siErr').textContent='';
+    if(r.name)return saved({name:r.name,code:r.token});
+    pendTok=r.token;$('#siStep').hidden=true;$('#nmStep').hidden=false;$('#unErr').textContent='';setTimeout(()=>$('#unName').focus(),200)}
+  catch(e){$('#siErr').textContent=e.message}}
+function saved(u){localStorage.setItem('gr.user',JSON.stringify(u));pendTok=null;sheet('#nameSheet',false);meLine();const t=afterName;afterName=null;t&&t()}
 $('#unSave').onclick=async()=>{const n=$('#unName').value.trim(),b=$('#unSave');b.disabled=true;$('#unErr').textContent='';
-  try{const r=await api('/user/claim',{name:n});saved({name:r.name,code:r.code},true)}catch(e){$('#unErr').textContent=e.message}b.disabled=false};
+  try{const r=await api('/user/claim',{code:pendTok,name:n});saved({name:r.name,code:pendTok})}catch(e){$('#unErr').textContent=e.message}b.disabled=false};
 $('#unName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#unSave').click()});
-$('#toRestore').onclick=()=>{$('#nmPick').hidden=true;$('#nmRestore').hidden=false;$('#rcErr').textContent=''};
-$('#toPick').onclick=()=>{$('#nmPick').hidden=false;$('#nmRestore').hidden=true};
-$('#rcGo').onclick=async()=>{const c=$('#unCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
-  try{const r=await api('/user/restore',{code:c});saved({name:r.name,code:c.match(/.{4}/g).join('-')},false)}catch(e){$('#rcErr').textContent=e.message}};
+/* drop sessions that ended (signed out elsewhere, or old beta backup codes) */
+{const u=user();if(u)api('/auth/me',{code:u.code}).then(r=>{if(!r.name)localStorage.removeItem('gr.user');meLine()},e=>{if(/signed out/i.test(e.message)){localStorage.removeItem('gr.user');meLine()}})}
 let mm=null;
 function findMatch(game){needUser(()=>{mm={game,t0:Date.now()};$('#mmTitle').textContent='Finding a '+game[0].toUpperCase()+game.slice(1)+' game';
   $('#mmText').textContent='Looking for players…';$('#mmAlt').hidden=true;$('#mmBot').hidden=true;sheet('#matchSheet',true);poll('join')})}
