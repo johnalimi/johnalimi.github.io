@@ -425,6 +425,10 @@ $('#meDel').onclick=async()=>{const u=user();if(!u)return;
   catch(e){alert(e.message)}};
 meLine();
 if(user()&&BETA)pollFriends();
+/* live count for the admin portal: one tiny ping a minute while Game Room is open and visible (anonymous device id only) */
+function livePing(){if(GR_OFF||document.visibilityState!=='visible')return;const t=(document.querySelector('nav button.on')||{}).dataset?.t||'home';
+  try{fetch(GR_API+'/live',{method:'POST',keepalive:true,body:JSON.stringify({vid:GR_VID,where:t,inGame:t!=='home'&&!!roomOf(t),signed:!!user()})}).catch(()=>{})}catch{}}
+livePing();setInterval(livePing,60000);document.addEventListener('visibilitychange',livePing);
 const q=new URLSearchParams(location.search),g=q.get('g'),j=(q.get('join')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4);
 show(g&&GAMES[g]?g:'home',j||null);
 </script>
