@@ -256,7 +256,7 @@ const GR_API='https://gameroom-api.ame-oom.workers.dev',GR_T0=Date.now();
 const GR_OFF=/[?&]speed=/.test(location.search)||location.protocol==='file:'||/^(localhost|127\.)/.test(location.hostname);
 const GR_VID=(()=>{try{let v=localStorage.getItem('gr.vid');if(!v){v=Math.random().toString(36).slice(2,12);localStorage.setItem('gr.vid',v)}return v}catch{return''}})();
 const track=(kind,x)=>{if(GR_OFF)return;try{fetch(GR_API+'/event',{method:'POST',keepalive:true,body:JSON.stringify({kind,game:'hub',vid:GR_VID,...(x||{})})}).catch(()=>{})}catch{}};
-track('visit');addEventListener('pagehide',()=>track('leave',{dur:Math.round((Date.now()-GR_T0)/1000)}),{once:true});
+track('visit',{info:(new URLSearchParams(location.search).get('ad')||'').slice(0,24)});addEventListener('pagehide',()=>track('leave',{dur:Math.round((Date.now()-GR_T0)/1000)}),{once:true});
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const base=location.origin+location.pathname;
 /* games ask the hub for their invite link, so friends land in the hub too */
