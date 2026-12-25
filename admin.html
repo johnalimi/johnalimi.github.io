@@ -109,12 +109,12 @@ function showSignin(msg){$('#app').hidden=true;$('#signin').hidden=false;$('#siE
 async function load(){clearTimeout(timer);if(!token)return showSignin();
   try{D=await post('/admin',{code:token,days,tz:new Date().getTimezoneOffset()});$('#signin').hidden=true;$('#app').hidden=false;render()}
   catch(e){if(e.status===401){localStorage.removeItem('gr.admin');token=null;return showSignin()}if(e.status===403){localStorage.removeItem('gr.admin');token=null;return showSignin(e.message+' Sign in with the owner account.')}$('#upd').textContent='Could not load: '+e.message}
-  timer=setTimeout(load,30000)}
+  clearTimeout(timer);timer=setTimeout(()=>{if(document.visibilityState==='visible')load()},300000)}   // every 5 min, only on screen; coming back to the tab reloads (each load reads thousands of database rows)
 const tile=(k,v,s)=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
 const dayLabel=d=>new Date(d*864e5).toLocaleDateString([],{day:'numeric',month:'short',timeZone:'UTC'});
 function dayRange(){const tz=new Date().getTimezoneOffset(),today=Math.floor((Date.now()-tz*60000)/864e5);return Array.from({length:days},(_,i)=>today-days+1+i)}
 function render(){const L=D.live,S=D.summary;
-  $('#upd').textContent=`Signed in as ${D.admin||'admin'} · updated ${new Date(D.generated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})} · refreshes every 30s`;
+  $('#upd').textContent=`Signed in as ${D.admin||'admin'} · updated ${new Date(D.generated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})} · refreshes every 5 min`;
   const where=Object.entries(L.by||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${v} ${k==='home'?'on home':'in '+GN[k]}`).join(' · ')||'nobody right now';
   const q=Object.entries(L.queues||{}).filter(([,v])=>v).map(([g,v])=>`${v} ${GN[g]}`).join(', ');
   const rooms=(L.recentRooms||[]).reduce((a,r)=>a+r.rooms,0);
